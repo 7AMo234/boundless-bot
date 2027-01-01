@@ -1,0 +1,11 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "boundless-bot",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "boundless-bot",
+  "start_url": "/",
+  "theme_color": "#ffffff"
+}
