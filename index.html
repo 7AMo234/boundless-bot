@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOUNDLESS BOT - XAUUSD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; font-family: 'Cairo', 'Inter', system-ui, sans-serif; }
+    body { margin: 0; background: #050913; color: #eef4ff; min-height: 100vh; overflow-x: hidden; }
+    .num { font-family: 'Inter', 'Cairo', sans-serif; font-variant-numeric: tabular-nums; }
+
+    .splash-bg {
+      background:
+        radial-gradient(circle at 50% 22%, rgba(37, 99, 235, 0.28), transparent 55%),
+        linear-gradient(180deg, #050913 0%, #091327 65%, #040710 100%);
+    }
+
+    @keyframes candleRise {
+      0% { transform: translateY(115vh) scale(0.95); opacity: 0; }
+      12% { opacity: 0.72; }
+      88% { opacity: 0.65; }
+      100% { transform: translateY(-20vh) scale(1.04); opacity: 0; }
+    }
+
+    .candle-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+    .candle {
+      position: absolute; bottom: 0; width: var(--w, 12px);
+      display: flex; flex-direction: column; align-items: center;
+      animation: candleRise var(--dur, 9s) linear var(--delay, 0s) infinite;
+      filter: drop-shadow(0 0 10px var(--glow, rgba(16, 185, 129, 0.4)));
+    }
+    .wick { width: 2px; background: var(--c, #34d399); opacity: 0.85; }
+    .body {
+      width: 100%; height: var(--h, 36px); border-radius: 3px;
+      background: var(--c, #10b981); border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-start {
+      background: linear-gradient(90deg, #2563eb, #06b6d4, #facc15);
+      background-size: 180% 100%;
+      box-shadow: 0 0 32px rgba(34, 211, 238, 0.35);
+      transition: transform 0.2s ease, background-position 0.35s ease;
+    }
+    .btn-start:hover { background-position: 100% 0; transform: translateY(-2px); }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.35); }
+    }
+    .live-dot { animation: pulseDot 1.4s infinite ease-in-out; }
+
+    .bot-glass-btn {
+      background: transparent;
+      backdrop-filter: blur(8px);
+      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease, transform 0.15s ease;
+    }
+    .bot-glass-start {
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .bot-glass-start:active,
+    .bot-glass-start.is-lit {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: #34d399;
+      color: #ecfdf5;
+      box-shadow: 0 0 26px rgba(16, 185, 129, 0.72), inset 0 0 14px rgba(52, 211, 153, 0.35);
+      transform: scale(0.985);
+    }
+    .bot-glass-stop {
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+    .bot-glass-stop:active,
+    .bot-glass-stop.is-lit {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: #fb7185;
+      color: #fff1f2;
+      box-shadow: 0 0 26px rgba(244, 63, 94, 0.72), inset 0 0 14px rgba(251, 113, 133, 0.35);
+      transform: scale(0.985);
+    }
+
+    .badge-on {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid #34d399;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.65);
+    }
+    .badge-off {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      border: 1px solid #fb7185;
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.65);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== SPLASH SCREEN ==================== -->
+  <section id="splash" class="splash-bg fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center overflow-hidden">
+    <div id="candles" class="candle-layer" aria-hidden="true"></div>
+    <div class="relative z-10 flex flex-col items-center max-w-md w-full">
+      <div class="w-28 h-28 rounded-3xl flex items-center justify-center mb-6 bg-[#0b1832]/90 border border-cyan-400/50 shadow-[0_0_40px_rgba(34,211,238,0.28)]">
+        <span class="num text-5xl font-extrabold bg-gradient-to-tr from-blue-400 to-cyan-200 bg-clip-text text-transparent">B</span>
+      </div>
+      <h1 class="num text-4xl sm:text-5xl font-extrabold tracking-[0.18em] bg-gradient-to-r from-blue-300 via-cyan-200 to-white bg-clip-text text-transparent">BOUNDLESS</h1>
+      <div class="mt-2 flex items-center justify-center gap-2">
+        <span class="num text-xs font-extrabold tracking-[0.3em] px-4 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/50">BOT</span>
+        <span class="num text-xs font-extrabold tracking-[0.2em] px-3 py-1 rounded-lg bg-yellow-400/15 text-yellow-300 border border-yellow-400/40">XAUUSD</span>
+      </div>
+      <p class="num text-xs tracking-[0.3em] text-cyan-200/80 mt-4">COMMUNITY</p>
+      <p class="num text-xs tracking-[0.16em] text-slate-300 mt-2">.NO LIMITS. NO EXCUSES.</p>
+      <p class="num text-base font-bold text-yellow-400 mt-3 mb-8">CO MoHaMaD</p>
+      <button id="startBtn" type="button" class="btn-start num w-60 py-4 rounded-2xl text-slate-950 font-extrabold text-lg tracking-[0.16em] cursor-pointer">START</button>
+    </div>
+  </section>
+
+  <!-- ==================== DASHBOARD ==================== -->
+  <main id="app" class="hidden min-h-screen pb-10">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-30 border-b border-[#1a2c4d] bg-[#050913]/95 backdrop-blur-md">
+      <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="num h-9 w-9 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-400 text-slate-950 font-extrabold flex items-center justify-center">B</span>
+          <div>
+            <h2 class="num text-base font-extrabold leading-tight">BOUNDLESS <span class="text-cyan-400">BOT</span></h2>
+            <p class="text-[11px] text-slate-400">XAUUSD</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="toggleBotBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-2 cursor-pointer transition">
+            <span id="botDot" class="w-2.5 h-2.5 rounded-full bg-white/80"></span>
+            <span id="botBtnText">تشغيل البوت</span>
+          </button>
+          <button id="backBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-[#1e2f4f] bg-[#0d1629] hover:bg-[#162442] text-slate-300 cursor-pointer transition">الواجهة</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-3xl mx-auto px-4 pt-6 space-y-4">
+      <!-- Single Card: 6 Fields Only -->
+      <section class="bg-[#0c1528] border border-[#1c2e50] rounded-2xl p-5">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h3 class="text-sm font-bold">إعدادات الحساب والتداول (XAUUSD)</h3>
+          <span id="statusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">متوقف</span>
+        </div>
+
+        <form id="configForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4" onsubmit="return false;">
+          <div>
+            <label for="loginInput" class="block text-xs text-slate-300 mb-1.5">رقم الحساب</label>
+            <input id="loginInput" name="login" type="text" inputmode="numeric" placeholder="1200726399" class="num w-full rounded-xl bg-[#060b16] border border-[#233860] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+
+          <div>
+            <label for="passInput" class="block text-xs text-slate-300 mb-1.5">كلمة مرور الحساب</label>
+            <div class="relative">
+              <input id="passInput" name="password" type="password" placeholder="••••••••" class="num w-full rounded-xl bg-[#060b16] border border-[#233860] pl-14 pr-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+              <button id="togglePassBtn" type="button" class="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 hover:text-cyan-300 cursor-pointer">إظهار</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="brokerInput" class="block text-xs text-slate-300 mb-1.5">البروكر</label>
+            <input id="brokerInput" name="broker" type="text" placeholder="JustMarkets" class="num w-full rounded-xl bg-[#060b16] border border-[#233860] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+
+          <div>
+            <label for="serverInput" class="block text-xs text-slate-300 mb-1.5">الخادم</label>
+            <input id="serverInput" name="server" type="text" placeholder="JustMarkets-Live7" class="num w-full rounded-xl bg-[#060b16] border border-[#233860] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+
+          <div>
+            <label for="lotInput" class="block text-xs text-slate-300 mb-1.5">اللوت سايز</label>
+            <input id="lotInput" name="lot" type="number" min="0.01" max="100" step="0.01" value="0.02" class="num w-full rounded-xl bg-[#060b16] border border-[#233860] px-3.5 py-2.5 text-sm text-white font-bold focus:outline-none focus:border-cyan-400" />
+          </div>
+
+          <div>
+            <label for="lossLimitInput" class="block text-xs text-slate-300 mb-1.5">نسبة الخسارة اليومية (%)</label>
+            <input id="lossLimitInput" name="daily_loss_pct" type="number" min="0.5" max="100" step="0.5" value="5" class="num w-full rounded-xl bg-[#060b16] border border-[#233860] px-3.5 py-2.5 text-sm text-red-300 font-bold focus:outline-none focus:border-red-400" />
+          </div>
+
+          <div class="sm:col-span-2 space-y-3 pt-1">
+            <div class="flex items-center gap-2.5" role="group" aria-label="حالة البوت">
+              <button id="botOnBtn" type="button" class="bot-glass-btn bot-glass-start flex-1 py-2.5 px-4 rounded-xl text-xs font-extrabold cursor-pointer">ON</button>
+              <button id="botOffBtn" type="button" class="bot-glass-btn bot-glass-stop is-lit flex-1 py-2.5 px-4 rounded-xl text-xs font-extrabold cursor-pointer">OFF</button>
+            </div>
+
+            <!-- Notification Banner -->
+            <div id="banner" class="hidden rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-4 py-2.5 text-sm text-cyan-100 flex items-center justify-between gap-3">
+              <span id="bannerText"></span>
+              <button id="closeBannerBtn" type="button" class="text-xs font-bold text-cyan-300 hover:text-white cursor-pointer">إغلاق</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const splash = document.getElementById('splash');
+      const app = document.getElementById('app');
+      const startBtn = document.getElementById('startBtn');
+      const backBtn = document.getElementById('backBtn');
+      const toggleBotBtn = document.getElementById('toggleBotBtn');
+      const botOnBtn = document.getElementById('botOnBtn');
+      const botOffBtn = document.getElementById('botOffBtn');
+      const botBtnText = document.getElementById('botBtnText');
+      const botDot = document.getElementById('botDot');
+      const statusBadge = document.getElementById('statusBadge');
+
+      const banner = document.getElementById('banner');
+      const bannerText = document.getElementById('bannerText');
+      const closeBannerBtn = document.getElementById('closeBannerBtn');
+
+      const loginInput = document.getElementById('loginInput');
+      const passInput = document.getElementById('passInput');
+      const brokerInput = document.getElementById('brokerInput');
+      const serverInput = document.getElementById('serverInput');
+      const lotInput = document.getElementById('lotInput');
+      const lossLimitInput = document.getElementById('lossLimitInput');
+      const togglePassBtn = document.getElementById('togglePassBtn');
+
+      let running = false;
+      let bannerTimer = null;
+
+      function showBanner(msg) {
+        bannerText.textContent = msg;
+        banner.classList.remove('hidden');
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => banner.classList.add('hidden'), 4000);
+      }
+
+      closeBannerBtn.addEventListener('click', () => banner.classList.add('hidden'));
+
+      // Populate rising candlestick background on splash screen
+      (function initCandles() {
+        const wrap = document.getElementById('candles');
+        const colors = [
+          { c: '#10b981', g: 'rgba(16,185,129,0.45)' },
+          { c: '#22d3ee', g: 'rgba(34,211,238,0.45)' },
+          { c: '#facc15', g: 'rgba(250,204,21,0.42)' },
+          { c: '#fb7185', g: 'rgba(251,113,133,0.35)' }
+        ];
+        for (let i = 0; i < 22; i++) {
+          const theme = colors[i % colors.length];
+          const el = document.createElement('div');
+          el.className = 'candle';
+          el.style.left = `${Math.max(2, Math.min(96, ((i + 0.5) / 22) * 100 + (Math.random() * 4 - 2)))}%`;
+          el.style.setProperty('--w', `${9 + Math.round(Math.random() * 9)}px`);
+          el.style.setProperty('--h', `${24 + Math.round(Math.random() * 46)}px`);
+          el.style.setProperty('--c', theme.c);
+          el.style.setProperty('--glow', theme.g);
+          el.style.setProperty('--dur', `${(7 + Math.random() * 7).toFixed(1)}s`);
+          el.style.setProperty('--delay', `${(-Math.random() * 12).toFixed(1)}s`);
+          const topW = 8 + Math.round(Math.random() * 16);
+          const botW = 8 + Math.round(Math.random() * 14);
+          el.innerHTML = `<span class="wick" style="height:${topW}px"></span><span class="body"></span><span class="wick" style="height:${botW}px"></span>`;
+          wrap.appendChild(el);
+        }
+      })();
+
+      // Navigation between splash and dashboard
+      startBtn.addEventListener('click', () => {
+        splash.classList.add('hidden');
+        app.classList.remove('hidden');
+      });
+
+      backBtn.addEventListener('click', () => {
+        app.classList.add('hidden');
+        splash.classList.remove('hidden');
+      });
+
+      // Password visibility toggle
+      togglePassBtn.addEventListener('click', () => {
+        const isHidden = passInput.type === 'password';
+        passInput.type = isHidden ? 'text' : 'password';
+        togglePassBtn.textContent = isHidden ? 'إخفاء' : 'إظهار';
+      });
+
+      function getPayload() {
+        return {
+          symbol: 'XAUUSD',
+          bot_enabled: running,
+          login: loginInput.value.trim(),
+          password: passInput.value,
+          broker: brokerInput.value.trim(),
+          server: serverInput.value.trim(),
+          lot_size: Math.max(0.01, parseFloat(lotInput.value) || 0.02),
+          daily_loss_pct: Math.max(0.5, parseFloat(lossLimitInput.value) || 5),
+          updated_at: new Date().toISOString()
+        };
+      }
+
+      function setRunning(nextState) {
+        if (nextState) {
+          const p = getPayload();
+          if (!p.login || !p.broker || !p.server) {
+            showBanner('أدخل رقم الحساب والبروكر والخادم أولاً لتشغيل البوت.');
+            return;
+          }
+        }
+        running = nextState;
+
+        if (running) {
+          showBanner('تم تشغيل البوت.');
+          botOnBtn.classList.add('is-lit');
+          botOffBtn.classList.remove('is-lit');
+          toggleBotBtn.className = 'px-4 py-2.5 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white flex items-center gap-2 cursor-pointer transition';
+          botDot.className = 'w-2.5 h-2.5 rounded-full bg-white live-dot';
+          botBtnText.textContent = 'إيقاف البوت';
+          statusBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg badge-on';
+          statusBadge.textContent = 'ON';
+        } else {
+          botOnBtn.classList.remove('is-lit');
+          botOffBtn.classList.add('is-lit');
+          toggleBotBtn.className = 'px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-2 cursor-pointer transition';
+          botDot.className = 'w-2.5 h-2.5 rounded-full bg-white/80';
+          botBtnText.textContent = 'تشغيل البوت';
+          statusBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg badge-off';
+          statusBadge.textContent = 'OFF';
+          showBanner('تم إيقاف البوت.');
+        }
+      }
+
+      botOnBtn.addEventListener('click', () => setRunning(true));
+      botOffBtn.addEventListener('click', () => setRunning(false));
+      toggleBotBtn.addEventListener('click', () => setRunning(!running));
+    })();
+  </script>
+</body>
+</html>
